@@ -61,6 +61,68 @@
       // ・連続で何回もホバーした時、手を止めているのにリストがスライドし続けないか
       // ・出てきたリストの上にホバーできるか
       // ※必ずレビュー前に上記挙動が問題ないか確認すること
+
+      // $(function(){
+      //   $(".menu__list__title").hover(//マウスカーソルがタイトルの上にくると2つの関数が動く
+      //     function(){//マウスカーソルが重なったときの処理
+      //       $(this)
+      //       .children(".menu__list__childList")//p要素の取得
+      //       .stop()//連続ホバーの対策
+      //       .slideDown();//スライドダウン
+      //     },
+      //     function(){//マウスカーソルが離れた時の処理
+      //       $(this)
+      //       .children(".menu__list__childList")
+      //       .stop()//連続ホバーの対策
+      //       .slideUp();
+      //     }
+      //   );
+      // });
+
+
+  //     // 表示する時の動き:
+  //     function showMenu(){
+  //       ".menu__list__title".children(".menu__list__childList")
+  //       .stop(true,true)
+  //       .slideDown();
+  //     }
+
+  //     // 非表示にする時の動き
+  //     function hideMenu(){
+  //       ".menu__list__title".children(".menu__list__childList")
+  //       .stop(true,true)
+  //       .slideUp();
+  //     }
+
+  //     // ホバーした時の動き
+  // $(function(){
+  //   $(".menu__list__title").hover
+  // showMenu(),//表示する時の関数
+  // hideMenu();//非表示にする時の関数
+  // })
+      
+  // 表示処理
+  function showMenu() {
+    $(this)
+      .children(".menu__list__childList")//$(this)はイベントが発生した要素をオブジェクトとして表している。今回であればホバーされた<li>要素のこと。
+      .stop(true, true)
+      .slideDown();
+  }
+
+  // 非表示処理
+  function hideMenu() {
+    $(this)
+      .children(".menu__list__childList")
+      .stop(true, true)
+      .slideUp();
+  }
+
+  // イベント設定（<li> に対して hover を設定）
+  $(function() {
+    $(".menu__list li").hover(showMenu, hideMenu);
+  });
+
+
     </script>
   </body>
 </html>
