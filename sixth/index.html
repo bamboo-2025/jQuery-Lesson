@@ -15,7 +15,95 @@
   </div>
   <script src="../../common/js/jquery.js"></script>
   <script>
-    // 回答はここに書いてね
+   // 回答はここに書いてね
+ 
+  //「捕まえる」失敗時の画面表示
+  
+  let failHtml = 
+  `
+    <p class="text">逃げられてしまった...</p>
+    <button class="btn mt" data-js="reset">戻る</button>
+  `;
+
+  //「ポケモンを探す」後の画面表示
+  let encountHtml = 
+  `
+    <p class="name"></p>
+    <div>
+      <img class="img" src="" alt="">
+    </div>
+    <div>
+      <button class="btn" id="catch">捕まえる</button>
+      <button class="btn" data-js="reset">逃げる</button>
+    </div>
+  `;
+
+  //「捕まえる」成功時の画面表示
+  let doneHtml =
+  `
+    <p class="name">ゲットしました</p>
+    <div>
+      <img class="img" src="" alt="">
+    </div>
+    <button class="btn" data-js="reset">戻る</button>
+  `;
+
+  $('#pokemon_search').on('click', function() {//「ポケモンを探す」ボタンを押したときの処理を｛｝内に書く
+    const randomId = Math.floor(Math.random() * 151) + 1;//randomIdの定義
+
+    $.ajax({
+    url: `https://pokeapi.co/api/v2/pokemon/${randomId}`,//”モンスターの取得”のページからランダムにデータを取ってくる
+    method: 'GET',//今回はデータを取りに行って表示したいのでGETメソッドを使っている（データを送りたいときはPOST）
+    }).done(function(res) {//引数には、PokeAPI を使って取得されたポケモン情報が入っている
+      // console.log(res);
+      
+    $("#wrapper").html(encountHtml);//画面切り替え。データを取りに行って、成功したら、wrapper要素に上書きして表示する
+    $.ajax({
+      url: res.species.url,
+      method: 'GET'
+    })
+      .done(function(speciesRes) {
+      const jpNameObj = speciesRes.names.find(n => n.language.name === 'ja');1//日本語の名前を抽出している
+      const jpName = jpNameObj ? jpNameObj.name : res.name;//三項演算子を使っている。日本名のオブジェクトが存在するなら日本名、なければそのまま英語の名前。
+    $(".name").text(jpName);
+    });
+
+      $(".img").attr("src", res.sprites.front_default);//.attr()メソッド:HTML要素の属性(attribute)を取得したり設定する
+      
+      $('#catch').on('click', function () {// 「捕まえる」ボタンにイベントを設定
+          const random = Math.random();//Math.random()で0〜1のランダムな数値を出し、50%の確率で成功・失敗を分けている。
+
+          if (random < 0.5) {//ランダム値が0.5未満
+            $('#wrapper').html(failHtml);// 捕まえ失敗
+
+          } else {//ランダム値が0.5以上
+            $('#wrapper').html(doneHtml);// 捕まえ成功
+            
+            $.ajax({
+              url: 'https://pokeapi.co/api/v2/item/4',
+              method: 'GET',
+            }).done(function(ballRes) {
+              const ballImg = ballRes.sprites.default;// 画像を表示
+              $('.img').attr('src', ballImg);
+            }).fail(function() {
+              $('.img').attr('src', res.sprites.front_default);// 万一失敗したときはポケモン画像を表示
+            });
+          }
+
+          $('[data-js="reset"]').on('click', function () {//すべての「戻る」ボタンに共通のイベントを設定
+            location.reload(); // ページをリロードして最初に戻る
+          });
+        });
+
+        $('[data-js="reset"]').on('click', function () {// 「逃げる」ボタンでも戻る
+          location.reload();
+        });
+
+    }).fail(function(err) {
+      console.log("データの取得に失敗しました")//見た目上何も起こらないけど、コンソール見たら書いてる
+  });
+});
+
   </script>
 </body>
 </html>
